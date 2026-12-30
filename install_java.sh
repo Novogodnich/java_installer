@@ -30,7 +30,7 @@ echo "Использовать ли скачанную версию по умо�
 read -p "y/N: " update
 
 if [ "$update" = "N" -o "$update" = "n" -o -z "$update" ]; then
-  UPDATE=false
+  UPDATE=FALSE
 else
   UPDATE=TRUE
 fi
@@ -71,7 +71,7 @@ TARGET_FOLDER_NAME=$(tar -tf "$TMP_DIR/java.tar.gz" | head -n 1 | cut -f1 -d"/")
 tar -xzf "$TMP_DIR/java.tar.gz" -C "$INSTALL_DIR"
 FINAL_PATH="$INSTALL_DIR/$TARGET_FOLDER_NAME"
 
-if [ "$UPDATE" = "true" ]; then
+if [ "$UPDATE" = "TRUE" ]; then
   echo "Интеграция в систему (update-alternatives)..."
   update-alternatives --install /usr/bin/java java "$FINAL_PATH/bin/java" 100
   if [ -f "$FINAL_PATH/bin/javac" ]; then

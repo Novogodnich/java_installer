@@ -1,16 +1,16 @@
 #!/bin/bash
 
 if [ "$EUID" -ne 0 ]; then
-  echo "Требуются права root"
+  echo "Root privileges required"
   exit 1
 fi
 
-echo "=== Установка Java из официальных бинарников Adoptium ==="
+echo "=== Installing Java from official Adoptium binaries ==="
 
-echo "Выберите тип пакета:"
-echo "1. JDK(средства разработки)"
-echo "2. JRE(среда выполнения программ -- рекомендуется для простых пользователей)"
-read -p "Введите номер: " type_choice
+echo "Select package type:"
+echo "1. JDK (development tools)"
+echo "2. JRE (runtime environment -- recommended for regular users)"
+read -p "Enter number: " type_choice
 
 if [ "$type_choice" = "2" ]; then
   JAVA_TYPE="jre"
@@ -18,15 +18,15 @@ else
   JAVA_TYPE="jdk"
 fi
 
-echo "Выберите версию Java (например: 17, 21, 23, 25):"
-read -p "Версия: " java_version
+echo "Select Java version (e.g.: 17, 21, 23, 25):"
+read -p "Version: " java_version
 
 if [[ -z "$java_version" ]]; then
-  echo "Версия не указана. Выход."
+  echo "No version specified. Exiting."
   exit 1
 fi
 
-echo "Использовать ли скачанную версию по умолчанию?"
+echo "Set the downloaded version as default?"
 read -p "y/N: " update
 
 if [ "$update" = "N" -o "$update" = "n" -o -z "$update" ]; then
@@ -44,7 +44,7 @@ case "$ARCH" in
     ARCH_URL="aarch64"
     ;;
   *)
-    echo "Неподдерживаемая архитектура: $ARCH"
+    echo "Unsupported architecture: $ARCH"
     exit 1
     ;;
 esac
@@ -55,24 +55,24 @@ INSTALL_DIR="/usr/lib/jvm"
 TMP_DIR="/tmp/java_install"
 
 if ! curl --output /dev/null --silent --head --fail "$DOWNLOAD_URL"; then
-  echo "Ошибка: Версия Java $java_version не найдена на серверах Adoptium."
-  echo "Возможно, версия еще не выпущена или указана неверно."
+  echo "Error: Java version $java_version not found on Adoptium servers."
+  echo "The version may not be released yet or was specified incorrectly."
   exit 1
 fi
 
 mkdir -p "$INSTALL_DIR"
 mkdir -p "$TMP_DIR"
 
-echo "Скачивание Java $java_version ($ARCH_URL)..."
+echo "Downloading Java $java_version ($ARCH_URL)..."
 curl -L "$DOWNLOAD_URL" -o "$TMP_DIR/java.tar.gz"
 
-echo "Распаковка архива..."
+echo "Extracting archive..."
 TARGET_FOLDER_NAME=$(tar -tf "$TMP_DIR/java.tar.gz" | head -n 1 | cut -f1 -d"/")
 tar -xzf "$TMP_DIR/java.tar.gz" -C "$INSTALL_DIR"
 FINAL_PATH="$INSTALL_DIR/$TARGET_FOLDER_NAME"
 
 if [ "$UPDATE" = "TRUE" ]; then
-  echo "Интеграция в систему (update-alternatives)..."
+  echo "Integrating into system (update-alternatives)..."
   update-alternatives --install /usr/bin/java java "$FINAL_PATH/bin/java" 100
   if [ -f "$FINAL_PATH/bin/javac" ]; then
     update-alternatives --install /usr/bin/javac javac "$FINAL_PATH/bin/javac" 100
@@ -87,5 +87,5 @@ fi
 
 rm -r "$TMP_DIR"
 
-echo "=== Установка успешно завершена! ==="
+echo "=== Installation completed successfully! ==="
 java -version
